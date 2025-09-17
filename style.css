@@ -1,0 +1,367 @@
+:root {
+    /* 8-bit Windows Vista inspired colors */
+    --vista-blue-8bit-light: #89bbf3;
+    --vista-blue-8bit-medium: #4c8cd4;
+    --vista-blue-8bit-dark: #1f3f7a;
+    --vista-blue-8bit-accent: #61b3ed;
+    --vista-gray-8bit-light: #e0e0e0;
+    --vista-gray-8bit-dark: #a0a0a0;
+    --text-color-8bit: #000000;
+    --book-width: 1000px;
+    --book-height: 600px;
+    --page-transition-speed: 0.4s;
+    --book-depth: 30px;
+    --pixel-size: 2px;
+    
+    /* MANUALLY SET THE OPEN BOOK'S HORIZONTAL POSITION HERE */
+    --book-open-transform-x: 22%;
+    /* MANUALLY SET THE CLOSED BOOK'S HORIZONTAL POSITION HERE */
+    /* A value of 0% keeps it on the far left. Use a positive value to move it right. */
+    --book-closed-transform-x: -3%;
+}
+
+body {
+    perspective: 3000px;
+    background-color: var(--vista-blue-8bit-light);
+    background-image:
+        linear-gradient(45deg, var(--vista-blue-8bit-light) 25%, transparent 25%),
+        linear-gradient(135deg, var(--vista-blue-8bit-light) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--vista-blue-8bit-light) 75%),
+        linear-gradient(135deg, transparent 75%, var(--vista-blue-8bit-light) 75%);
+    background-size: 8px 8px;
+    background-position: 0 0, 4px 0, 4px -4px, 0 4px;
+    display: flex;
+    /* This makes the book start on the left */
+    justify-content: flex-start;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'VT323', monospace;
+    color: var(--text-color-8bit);
+    overflow: hidden;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+    transition: justify-content 0.8s ease-in-out;
+}
+
+.book-container {
+    position: relative;
+    padding: 0;
+    box-shadow: none;
+    border: none;
+    border-radius: 0;
+}
+
+.book {
+    width: var(--book-width);
+    height: var(--book-height);
+    position: relative;
+    transform-style: preserve-3d;
+    cursor: pointer;
+    /* Add a transition to make the camera shift smooth */
+    transition: transform 0.5s ease-in-out;
+    border-color: var(--vista-gray-8bit-dark);
+    border-style: solid;
+    border-width: var(--pixel-size);
+    image-rendering: pixelated;
+}
+
+/* Specific styling for the closed book. */
+.book.closed {
+    /* The book container now has no box shadow, so the border disappears */
+    box-shadow: none;
+    border: none;
+    /* Updated to use the new variable for manual control */
+    transform: translateX(var(--book-closed-transform-x)) rotateY(-5deg) rotateX(3deg);
+}
+
+/* Styling for the open book. */
+.book:not(.closed) {
+    /* The layered shadow now gives the spine a clear 3D effect */
+    box-shadow:
+        -1px 1px 0 0 var(--vista-gray-8bit-light),
+        -2px 2px 0 0 var(--vista-gray-8bit-dark),
+        -3px 3px 0 0 var(--vista-gray-8bit-dark),
+        -4px 4px 0 0 var(--vista-blue-8bit-dark);
+    /* This rule now uses the variable for manual control */
+    transform: translateX(var(--book-open-transform-x));
+}
+
+/* All hover rules have been removed */
+
+.spread {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+}
+
+/* The new, more performant way to hide inactive spreads */
+.spread:not(.active) {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.spread.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.page {
+    position: absolute;
+    width: 50%;
+    height: 100%;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    transition: transform var(--page-transition-speed);
+    box-sizing: border-box;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    font-size: 1.2rem;
+    line-height: 1.5;
+    text-align: left;
+    overflow: hidden;
+    border: var(--pixel-size) solid var(--vista-gray-8bit-dark);
+    /* Inset box shadows create a subtle 3D 'pressed in' effect on the page */
+    box-shadow: inset 0 0 0 var(--pixel-size) var(--vista-gray-8bit-light),
+                inset 1px 1px 0 var(--pixel-size) var(--vista-blue-8bit-dark);
+    /* Hint to the browser for better animation performance */
+    will-change: transform;
+}
+
+/* Page Positioning & Z-index */
+.spread .page:nth-child(1) {
+    left: 0;
+    z-index: 1;
+    border-right: none;
+}
+
+.spread .page:nth-child(2) {
+    left: 50%;
+    z-index: 2;
+    border-left: none;
+}
+
+.front-cover {
+    z-index: 3;
+    background-color: var(--vista-blue-8bit-medium);
+    background-image:
+        linear-gradient(45deg, var(--vista-blue-8bit-light) 25%, transparent 25%),
+        linear-gradient(135deg, var(--vista-blue-8bit-light) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--vista-blue-8bit-light) 75%),
+        linear-gradient(135deg, transparent 75%, var(--vista-blue-8bit-light) 75%);
+    background-size: 4px 4px;
+    background-position: 0 0, 2px 0, 2px -2px, 0 2px;
+    color: var(--vista-gray-8bit-light);
+    border-right: var(--pixel-size) solid var(--vista-blue-8bit-dark);
+    /* Added a shadow here to give the cover depth, even when the book is closed */
+    box-shadow:
+        var(--pixel-size) var(--pixel-size) 0 0 var(--vista-gray-8bit-dark),
+        calc(var(--pixel-size) * 2) calc(var(--pixel-size) * 2) 0 0 var(--vista-gray-8bit-light);
+}
+
+/* This rule centers the text on the front cover when the book is closed */
+.book.closed .front-cover {
+    justify-content: center;
+    align-items: center;
+}
+
+.flipping {
+    transform-origin: left;
+    transform: rotateY(-180deg);
+    z-index: 50 !important;
+    /* Added subtle depth shadow for the flip */
+    box-shadow: -15px 0 20px rgba(0,0,0,0.6), -2px 0 0 var(--vista-blue-8bit-dark);
+}
+
+/* New class for the reverse animation */
+.flipping-backwards {
+    transform-origin: right;
+    transform: rotateY(180deg);
+    z-index: 50 !important;
+    /* Added subtle depth shadow for the flip */
+    box-shadow: 15px 0 20px rgba(0,0,0,0.6), 2px 0 0 var(--vista-blue-8bit-dark);
+}
+
+/* Hide the back cover on the very first spread */
+.cover-spread .back-cover {
+    visibility: hidden;
+}
+
+/* Back-cover color now matches the front cover */
+.back-cover {
+    background-color: var(--vista-blue-8bit-light);
+    transform: rotateY(-180deg) translateZ(-5px);
+    justify-content: center;
+    align-items: center;
+}
+
+.inside-back-cover {
+    background-color: var(--vista-gray-8bit-light);
+    transform: rotateY(180deg);
+    border-left: var(--pixel-size) solid var(--vista-gray-8bit-dark);
+}
+
+.page:not(.cover):not(.inside-back-cover) {
+    background-color: var(--vista-gray-8bit-light);
+    border-left: var(--pixel-size) solid var(--vista-gray-8bit-dark);
+}
+
+.page:not(.cover):nth-child(2) {
+    border-left: var(--pixel-size) solid var(--vista-gray-8bit-dark);
+}
+
+
+.book-title {
+    font-size: 3.8rem;
+    margin: 0;
+    text-transform: uppercase;
+    color: var(--vista-gray-8bit-light);
+    text-shadow:
+        var(--pixel-size) var(--pixel-size) 0 var(--vista-blue-8bit-dark),
+        calc(var(--pixel-size) * 2) calc(var(--pixel-size) * 2) 0 var(--vista-blue-8bit-accent);
+    letter-spacing: var(--pixel-size);
+}
+
+.author-name {
+    font-size: 1.8rem;
+    margin-top: 15px;
+    color: var(--vista-gray-8bit-light);
+    text-shadow: var(--pixel-size) var(--pixel-size) 0 var(--vista-blue-8bit-dark);
+}
+
+.page-content {
+    padding: 10px;
+    width: 100%;
+}
+
+.profile-photo-pixelated {
+    width: 180px;
+    height: 180px;
+    background-color: var(--vista-blue-8bit-medium);
+    background-image:
+        linear-gradient(0deg, var(--vista-blue-8bit-light) 50%, transparent 50%),
+        linear-gradient(90deg, var(--vista-blue-8bit-light) 50%, transparent 50%);
+    background-size: 4px 4px;
+    background-position: 0 0, 2px 2px;
+    border: var(--pixel-size) solid var(--vista-blue-8bit-dark);
+    box-shadow:
+        calc(var(--pixel-size) * 2) calc(var(--pixel-size) * 2) 0 var(--vista-blue-8bit-accent);
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: var(--vista-blue-8bit-dark);
+    font-size: 2.2rem;
+    text-transform: uppercase;
+    margin-top: 0;
+    margin-bottom: 10px;
+    border-bottom: var(--pixel-size) solid var(--vista-blue-8bit-medium);
+    padding-bottom: 5px;
+    text-shadow: var(--pixel-size) var(--pixel-size) 0 var(--vista-gray-8bit-dark);
+}
+
+blockquote {
+    font-style: normal;
+    color: var(--text-color-8bit);
+    border-left: var(--pixel-size) solid var(--vista-blue-8bit-medium);
+    padding-left: 15px;
+    margin-left: 0;
+    background-color: rgba(var(--vista-blue-8bit-light), 0.1);
+    padding: 10px;
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+
+cite {
+    display: block;
+    text-align: right;
+    font-style: normal;
+    font-weight: bold;
+    margin-top: 5px;
+    color: var(--vista-blue-8bit-dark);
+}
+
+ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+li {
+    margin-bottom: 8px;
+    position: relative;
+    padding-left: 20px;
+}
+
+li::before {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: var(--vista-blue-8bit-medium);
+    font-weight: bold;
+}
+
+strong {
+    color: var(--vista-blue-8bit-dark);
+    text-shadow: var(--pixel-size) var(--pixel-size) 0 var(--vista-gray-8bit-dark);
+}
+
+a {
+    color: var(--vista-blue-8bit-accent);
+    text-decoration: none;
+    font-weight: bold;
+    text-shadow: var(--pixel-size) var(--pixel-size) 0 var(--vista-blue-8bit-dark);
+    position: relative;
+}
+
+a:hover {
+    color: var(--vista-blue-8bit-light);
+    text-decoration: underline;
+}
+
+h1, h2, p, ul, li, blockquote, cite, a {
+    image-rendering: pixelated;
+}
+
+@media (max-width: 768px) {
+    .book-container {
+        padding: 5px;
+    }
+    .book {
+        width: 90vw;
+        height: 120vw;
+        border-width: var(--pixel-size);
+        box-shadow: 0 0 15px rgba(0,0,0,0.5);
+    }
+    .book.closed {
+        transform: rotateY(-4deg) rotateX(2deg);
+    }
+    .book:not(.closed) {
+        box-shadow:
+            -2px 2px 0 0 var(--vista-gray-8bit-dark),
+            -4px 4px 0 0 var(--vista-gray-8bit-dark),
+            -6px 6px 0 0 var(--vista-blue-8bit-dark),
+            0 0 15px rgba(0,0,0,0.5);
+    }
+    .page {
+        padding: 10px;
+        font-size: 0.9em;
+    }
+    .book-title {
+        font-size: 2.5rem;
+        text-shadow: var(--pixel-size) var(--pixel-size) 0 var(--vista-blue-8bit-dark);
+    }
+    .author-name {
+        font-size: 1.2rem;
+    }
+    .profile-photo-pixelated {
+        width: 120px;
+        height: 120px;
+    }
+    h2 {
+        font-size: 1.6rem;
+    }
+}
